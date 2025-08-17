@@ -12,7 +12,7 @@ import com.example.capstone.entities.User;
 import com.example.capstone.entities.excursions;
 import com.example.capstone.entities.vacations;
 
-@Database(entities = {vacations.class, excursions.class, User.class}, version = 12, exportSchema = false)
+@Database(entities = {vacations.class, excursions.class, User.class}, version = 13, exportSchema = false)
 public abstract class AppDatabase extends androidx.room.RoomDatabase {
     private static volatile AppDatabase INSTANCE;
 
