@@ -13,29 +13,38 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class Repository {
-    private excursionDAO mExcursionDAO;
-    private vacationDAO mVacationDAO;
+    private static final int NUMBER_OF_THREADS = 4;
+    static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
+    private final excursionDAO mExcursionDAO;
+    private final vacationDAO mVacationDAO;
     private List<vacations> mAllVacations;
     private List<excursions> mAllExcursions;
     private Integer mExcursionCountForVacation;
-
     private List<com.example.capstone.entities.excursions> mExcursionsForVacation;
     private com.example.capstone.entities.excursions mExcursionById;
     private com.example.capstone.entities.vacations mVacationById;
 
-
-    private static int NUMBER_OF_THREADS=4;
-    static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
-
-    public Repository(Application application){
-        com.example.capstone.database.AppDatabase db= com.example.capstone.database.AppDatabase.getDatabase(application);
-        mExcursionDAO=db.excursionDAO();
-        mVacationDAO=db.vacationDAO();
-
+    public Repository(Application application) {
+        com.example.capstone.database.AppDatabase db = com.example.capstone.database.AppDatabase.getDatabase(application);
+        this.mExcursionDAO = db.excursionDAO();
+        this.mVacationDAO = db.vacationDAO();
     }
-    public List<vacations> getAllVacations(){
-        databaseWriteExecutor.execute(()-> {
-            mAllVacations=mVacationDAO.getAllVacations();
+
+    public List<vacations> searchVacationsByTitle(String q, String start, String end) {
+        return this.mVacationDAO.searchByTitle(q, start, end);
+    }
+
+    public List<vacations> searchVacationsByExcursionTitle(String q, String start, String end) {
+        return this.mVacationDAO.searchByExcursionTitle(q, start, end);
+    }
+
+    public List<vacations> searchByKeyword(String keyword) {
+        return mVacationDAO.searchByKeyword(keyword);
+    }
+
+    public List<vacations> getAllVacations() {
+        databaseWriteExecutor.execute(() -> {
+            mAllVacations = mVacationDAO.getAllVacations();
         });
         try {
             Thread.sleep(1000);
@@ -44,8 +53,9 @@ public class Repository {
         }
         return mAllVacations;
     }
-    public void insert(vacations vacations){
-        databaseWriteExecutor.execute(()->{
+
+    public void insert(vacations vacations) {
+        databaseWriteExecutor.execute(() -> {
             mVacationDAO.insert(vacations);
         });
         try {
@@ -54,8 +64,9 @@ public class Repository {
             e.printStackTrace();
         }
     }
-    public void update(vacations vacations){
-        databaseWriteExecutor.execute(()->{
+
+    public void update(vacations vacations) {
+        databaseWriteExecutor.execute(() -> {
             mVacationDAO.update(vacations);
         });
         try {
@@ -64,8 +75,9 @@ public class Repository {
             e.printStackTrace();
         }
     }
-    public void delete(vacations vacations){
-        databaseWriteExecutor.execute(()->{
+
+    public void delete(vacations vacations) {
+        databaseWriteExecutor.execute(() -> {
             mVacationDAO.delete(vacations);
         });
         try {
@@ -74,9 +86,10 @@ public class Repository {
             e.printStackTrace();
         }
     }
-    public List<excursions>getAllExcursions(){
-        databaseWriteExecutor.execute(()->{
-            mAllExcursions=mExcursionDAO.getAllExcursions();
+
+    public List<excursions> getAllExcursions() {
+        databaseWriteExecutor.execute(() -> {
+            mAllExcursions = mExcursionDAO.getAllExcursions();
         });
 
         try {
@@ -86,8 +99,9 @@ public class Repository {
         }
         return mAllExcursions;
     }
-    public void insert(excursions excursions){
-        databaseWriteExecutor.execute(()->{
+
+    public void insert(excursions excursions) {
+        databaseWriteExecutor.execute(() -> {
             mExcursionDAO.insert(excursions);
         });
         try {
@@ -96,8 +110,9 @@ public class Repository {
             e.printStackTrace();
         }
     }
-    public void update(excursions excursions){
-        databaseWriteExecutor.execute(()->{
+
+    public void update(excursions excursions) {
+        databaseWriteExecutor.execute(() -> {
             mExcursionDAO.update(excursions);
         });
         try {
@@ -106,8 +121,9 @@ public class Repository {
             e.printStackTrace();
         }
     }
-    public void delete(excursions excursions){
-        databaseWriteExecutor.execute(()->{
+
+    public void delete(excursions excursions) {
+        databaseWriteExecutor.execute(() -> {
             mExcursionDAO.delete(excursions);
         });
         try {
@@ -150,6 +166,7 @@ public class Repository {
         }
         return mVacationById;
     }
+
     public int countExcursionsForVacation(int vacationId) {
         databaseWriteExecutor.execute(() ->
                 mExcursionCountForVacation = mExcursionDAO.countForVacation(vacationId));

@@ -10,4 +10,7 @@
     <item
         android:id="@+id/shareVacation"
         android:title="Share Vacation" />
+    <item
+        android:id="@+id/addSampleExcursions"
+        android:title="Add Sample Excursions" />
 </menu>

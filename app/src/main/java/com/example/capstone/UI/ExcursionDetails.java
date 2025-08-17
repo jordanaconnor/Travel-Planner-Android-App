@@ -11,9 +11,11 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import androidx.appcompat.app.AppCompatActivity;
-import com.example.capstone.R;
 import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.capstone.R;
 import com.example.capstone.database.Repository;
 import com.example.capstone.entities.excursions;
 import com.example.capstone.entities.vacations;
@@ -27,13 +29,22 @@ import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class ExcursionDetails extends AppCompatActivity {
+    private static final String DATE_PATTERN = "MM/dd/yy";
     private Repository repo;
-
     private int vacationId = -1;
     private int excursionId = -1;
-
     private EditText etTitle, etDate;
     private Button btnSave, btnDelete;
+    private String vacStart, vacEnd, vacTitle;
+
+    private static java.text.SimpleDateFormat dateFormat() {
+        SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_PATTERN, Locale.US);
+        dateFormat.setLenient(false);
+        Calendar pivot = Calendar.getInstance();
+        pivot.set(2000, Calendar.JANUARY, 1);
+        dateFormat.set2DigitYearStart(pivot.getTime());
+        return dateFormat;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,12 +54,12 @@ public class ExcursionDetails extends AppCompatActivity {
         repo = new Repository(getApplication());
         vacationId = getIntent().getIntExtra("vacationId", -1);
         excursionId = getIntent().getIntExtra("excursionId", -1);
-        vacStart   = getIntent().getStringExtra("vacStart");
-        vacEnd     = getIntent().getStringExtra("vacEnd");
-        vacTitle   = getIntent().getStringExtra("vacTitle");
+        vacStart = getIntent().getStringExtra("vacStart");
+        vacEnd = getIntent().getStringExtra("vacEnd");
+        vacTitle = getIntent().getStringExtra("vacTitle");
 
         etTitle = findViewById(R.id.etExcursionTitle);
-        etDate  = findViewById(R.id.etExcursionDate);
+        etDate = findViewById(R.id.etExcursionDate);
         btnSave = findViewById(R.id.btnSaveExcursion);
         btnDelete = findViewById(R.id.btnDeleteExcursion);
         hookDatePicker(etDate);
@@ -87,11 +98,11 @@ public class ExcursionDetails extends AppCompatActivity {
             String date = etDate.getText().toString().trim();
 
             if (title.isEmpty()) {
-                Toast.makeText(this,"Title and Date required",Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Title and Date required", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (date.isEmpty()) {
-                Toast.makeText(this,"Title and Date required",Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Title and Date required", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (!isValidDate(date)) {
@@ -159,8 +170,8 @@ public class ExcursionDetails extends AppCompatActivity {
 
         try {
             Date exDate = dateFormat().parse(exDateText);
-            Date start  = dateFormat().parse(vacation.getStartDate());
-            Date end    = dateFormat().parse(vacation.getEndDate());
+            Date start = dateFormat().parse(vacation.getStartDate());
+            Date end = dateFormat().parse(vacation.getEndDate());
 
             if (exDate.before(start) || exDate.after(end)) {
                 Toast.makeText(
@@ -178,26 +189,15 @@ public class ExcursionDetails extends AppCompatActivity {
         }
     }
 
-    private static final String DATE_PATTERN = "MM/dd/yy";
-    private String vacStart, vacEnd, vacTitle;
-    private static java.text.SimpleDateFormat dateFormat() {
-        SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_PATTERN, Locale.US);
-        dateFormat.setLenient(false);
-        Calendar pivot = Calendar.getInstance();
-        pivot.set(2000, Calendar.JANUARY, 1);
-        dateFormat.set2DigitYearStart(pivot.getTime());
-        return dateFormat;
-    }
-
     private Date parseStrict(String text) throws ParseException {
         return dateFormat().parse(text);
     }
+
     private boolean isValidDate(String text) {
         try {
             parseStrict(text);
             return true;
-        }
-        catch (ParseException ignore) {
+        } catch (ParseException ignore) {
             return false;
         }
     }
@@ -209,8 +209,8 @@ public class ExcursionDetails extends AppCompatActivity {
             return true;
         }
         if (item.getItemId() == R.id.notifyExcursion) {
-            String title = ((EditText)findViewById(R.id.etExcursionTitle)).getText().toString().trim();
-            String date  = ((EditText)findViewById(R.id.etExcursionDate)).getText().toString().trim();
+            String title = ((EditText) findViewById(R.id.etExcursionTitle)).getText().toString().trim();
+            String date = ((EditText) findViewById(R.id.etExcursionDate)).getText().toString().trim();
             scheduleExcursionAlert(date, title);
             return true;
         }
@@ -228,6 +228,7 @@ public class ExcursionDetails extends AppCompatActivity {
             }
         }
     }
+
     private void scheduleExcursionAlert(String dateText, String title) {
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat("MM/dd/yy", Locale.US);
@@ -292,6 +293,7 @@ public class ExcursionDetails extends AppCompatActivity {
             datePickerDialog.show();
         });
     }
+
     @Override
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
         getMenuInflater().inflate(R.menu.menu_excursion_details, menu);

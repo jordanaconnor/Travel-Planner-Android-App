@@ -19,31 +19,19 @@ public class ExcursionAdapter extends RecyclerView.Adapter<ExcursionAdapter.View
 
     private final LayoutInflater inflater;
     private final List<excursions> data = new ArrayList<>();
+    private OnItemClickListener clickListener;
 
     public ExcursionAdapter(Context ctx) {
         inflater = LayoutInflater.from(ctx);
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView tvName;
-        final TextView tvDate;
-        ViewHolder(View view) {
-            super(view);
-            tvName = view.findViewById(R.id.tvExcursionName);
-            tvDate = view.findViewById(R.id.tvExcursionCost);
-        }
-    }
-
-    @NonNull @Override
+    @NonNull
+    @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View item = inflater.inflate(R.layout.list_item_excursion, parent, false);
         return new ViewHolder(item);
     }
 
-    public interface OnItemClickListener {
-        void onItemClick(excursions item);
-    }
-    private OnItemClickListener clickListener;
     public void setOnItemClickListener(OnItemClickListener listener) {
         clickListener = listener;
     }
@@ -59,7 +47,8 @@ public class ExcursionAdapter extends RecyclerView.Adapter<ExcursionAdapter.View
         });
     }
 
-    @Override public int getItemCount() {
+    @Override
+    public int getItemCount() {
         return data.size();
     }
 
@@ -67,6 +56,21 @@ public class ExcursionAdapter extends RecyclerView.Adapter<ExcursionAdapter.View
         data.clear();
         if (list != null) data.addAll(list);
         notifyDataSetChanged();
+    }
+
+    public interface OnItemClickListener {
+        void onItemClick(excursions item);
+    }
+
+    static class ViewHolder extends RecyclerView.ViewHolder {
+        final TextView tvName;
+        final TextView tvDate;
+
+        ViewHolder(View view) {
+            super(view);
+            tvName = view.findViewById(R.id.tvExcursionName);
+            tvDate = view.findViewById(R.id.tvExcursionCost);
+        }
     }
 }
 

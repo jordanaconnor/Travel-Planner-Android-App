@@ -6,16 +6,15 @@ import androidx.room.Database;
 import androidx.room.Room;
 
 import com.example.capstone.DAO.excursionDAO;
+import com.example.capstone.DAO.userDAO;
 import com.example.capstone.DAO.vacationDAO;
+import com.example.capstone.entities.User;
 import com.example.capstone.entities.excursions;
 import com.example.capstone.entities.vacations;
 
-@Database(entities = {vacations.class, excursions.class}, version = 9, exportSchema = false)
+@Database(entities = {vacations.class, excursions.class, User.class}, version = 12, exportSchema = false)
 public abstract class AppDatabase extends androidx.room.RoomDatabase {
     private static volatile AppDatabase INSTANCE;
-
-    public abstract vacationDAO vacationDAO();
-    public abstract excursionDAO excursionDAO();
 
     static AppDatabase getDatabase(final Context context) {
         if (INSTANCE == null) {
@@ -32,4 +31,10 @@ public abstract class AppDatabase extends androidx.room.RoomDatabase {
         }
         return INSTANCE;
     }
+
+    public abstract vacationDAO vacationDAO();
+
+    public abstract excursionDAO excursionDAO();
+
+    public abstract userDAO userDAO();
 }

@@ -9,11 +9,27 @@ public class vacations {
     public int vacationsID;
 
     public String title;
+    public String notes;
+    public String lodging;
+    public double price;
+    public String startDate;
+    public String endDate;
+
+    public vacations(int vacationsID, String title, String lodging, double price, String startDate, String endDate) {
+        this.vacationsID = vacationsID;
+        this.title = title;
+        this.lodging = lodging;
+        this.price = price;
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
 
     public int getVacationsID() {
+
         return vacationsID;
     }
 
+    //Encapsulation examples
     public void setVacationsID(int vacationsID) {
         this.vacationsID = vacationsID;
     }
@@ -58,17 +74,11 @@ public class vacations {
         this.endDate = endDate;
     }
 
-    public vacations(int vacationsID, String title, String lodging, double price, String startDate, String endDate) {
-        this.vacationsID = vacationsID;
-        this.title = title;
-        this.lodging = lodging;
-        this.price = price;
-        this.startDate = startDate;
-        this.endDate = endDate;
+    public String getNotes() {
+        return notes;
     }
 
-    public String lodging;
-    public double price;
-    public String startDate;
-    public String endDate;
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
 }

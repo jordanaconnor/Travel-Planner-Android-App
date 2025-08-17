@@ -27,29 +27,6 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
         mInflater = LayoutInflater.from(context);
     }
 
-    class VacationViewHolder extends RecyclerView.ViewHolder {
-        TextView tvTitle;
-        TextView tvDateRange;
-
-        VacationViewHolder(View itemView) {
-            super(itemView);
-            tvTitle = itemView.findViewById(R.id.tvTitle);
-            tvDateRange = itemView.findViewById(R.id.tvDateRange);
-            itemView.setOnClickListener(new DebouncedOnClickListener(400) {
-                @Override public void onDebouncedClick(View v) {
-                    int pos = getAdapterPosition();
-                    if (pos == RecyclerView.NO_POSITION) return;
-
-                    vacations current = mVacations.get(pos);
-
-                    Intent intent = new Intent(v.getContext(), com.example.capstone.UI.VacationDetails.class);
-                    intent.putExtra("vacationId", current.vacationsID);
-                    v.getContext().startActivity(intent);
-                }
-            });
-        }
-    }
-
     @NonNull
     @Override
     public VacationViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -61,6 +38,34 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
     public void onBindViewHolder(@NonNull VacationViewHolder holder, int position) {
         vacations current = mVacations.get(position);
         holder.tvTitle.setText(current.title + " — " + current.lodging);
+        String start = current.startDate;
+        String end = current.endDate;
+
+        if (start == null || start.isEmpty() || end == null || end.isEmpty()) {
+            holder.tvDateRange.setVisibility(View.GONE);
+        } else {
+            holder.tvDateRange.setVisibility(View.VISIBLE);
+            holder.tvDateRange.setText(start + " – " + end);
+        }
+
+    }
+
+    @Override
+    public int getItemCount() {
+        if (mVacations == null) {
+            return 0;
+        } else {
+            return mVacations.size();
+        }
+    }
+
+    public void setVacations(List<vacations> allVacations) {
+        if (allVacations == null) {
+            mVacations = new ArrayList<>();
+        } else {
+            mVacations = allVacations;
+        }
+        notifyDataSetChanged();
     }
 
     private abstract static class DebouncedOnClickListener implements View.OnClickListener {
@@ -82,21 +87,27 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
         public abstract void onDebouncedClick(View v);
     }
 
-    @Override
-    public int getItemCount() {
-        if (mVacations == null) {
-            return 0;
-        } else {
-            return mVacations.size();
-        }
-    }
+    class VacationViewHolder extends RecyclerView.ViewHolder {
+        TextView tvTitle;
+        TextView tvDateRange;
 
-    public void setVacations(List<vacations> allVacations) {
-        if (allVacations == null) {
-            mVacations = new ArrayList<>();
-        } else {
-            mVacations = allVacations;
+        VacationViewHolder(View itemView) {
+            super(itemView);
+            tvTitle = itemView.findViewById(R.id.tvTitle);
+            tvDateRange = itemView.findViewById(R.id.tvDateRange);
+            itemView.setOnClickListener(new DebouncedOnClickListener(400) {
+                @Override
+                public void onDebouncedClick(View v) {
+                    int pos = getAdapterPosition();
+                    if (pos == RecyclerView.NO_POSITION) return;
+
+                    vacations current = mVacations.get(pos);
+
+                    Intent intent = new Intent(v.getContext(), com.example.capstone.UI.VacationDetails.class);
+                    intent.putExtra("vacationId", current.vacationsID);
+                    v.getContext().startActivity(intent);
+                }
+            });
         }
-        notifyDataSetChanged();
     }
 }

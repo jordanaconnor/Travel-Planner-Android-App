@@ -6,14 +6,20 @@ import androidx.room.PrimaryKey;
 @Entity(tableName = "excursions")
 public class excursions {
 
-    @PrimaryKey(autoGenerate = true)
-
-    private int excursionsID;
     public int vacationsID;
     public String excursionTitle;
     public String excursionDate;
+    @PrimaryKey(autoGenerate = true)
 
+    private int excursionsID;
 
+    public excursions() {
+        this.excursionsID = excursionsID;
+        this.excursionTitle = excursionTitle;
+        this.excursionDate = excursionDate;
+    }
+
+    //Encapsulation examples
     public int getExcursionsID() {
         return excursionsID;
     }
@@ -25,6 +31,7 @@ public class excursions {
     public int getVacationId() {
         return vacationsID;
     }
+
     public void setVacationId(int vacationId) {
         this.vacationsID = vacationId;
     }
@@ -32,6 +39,7 @@ public class excursions {
     public String getExcursionTitle() {
         return excursionTitle;
     }
+
     public void setExcursionTitle(String excursionTitle) {
         this.excursionTitle = excursionTitle;
     }
@@ -39,13 +47,8 @@ public class excursions {
     public String getExcursionDate() {
         return excursionDate;
     }
-    public void setExcursionDate(String excursionDate) {
-        this.excursionDate = excursionDate;
-    }
 
-    public excursions() {
-        this.excursionsID = excursionsID;
-        this.excursionTitle = excursionTitle;
+    public void setExcursionDate(String excursionDate) {
         this.excursionDate = excursionDate;
     }
 

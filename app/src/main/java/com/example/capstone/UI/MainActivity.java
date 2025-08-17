@@ -1,53 +1,73 @@
 package com.example.capstone.UI;
 
-import android.Manifest;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.capstone.R;
+import com.example.capstone.database.AppDatabase;
+import com.example.capstone.database.AppDatabaseSingleton;
+import com.example.capstone.security.AuthService;
 
 public class MainActivity extends AppCompatActivity {
+    private AuthService auth;
+    private AppDatabase appDatabase;
+    private AuthService authService;
+    private EditText etUser, etPass;
+    private Button btnLogin, btnSignUp;
 
-    private static final int REQ_POST_NOTIFS = 1001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        Button button=findViewById(R.id.button);
-        button.setOnClickListener(view -> {
-            Intent intent=new Intent(MainActivity.this, com.example.capstone.UI.VacationList.class);
-            intent.putExtra("test","info sent");
-            startActivity(intent);
+        appDatabase = AppDatabaseSingleton.get(this);
+        authService = new AuthService(appDatabase.userDAO());
+
+        etUser = findViewById(R.id.etUsername);
+        etPass = findViewById(R.id.etPassword);
+        btnLogin = findViewById(R.id.button);
+        btnSignUp = findViewById(R.id.btnSignUp);
+
+        btnLogin.setOnClickListener(v -> {
+            String user = etUser.getText().toString();
+            char[] pass = etPass.getText().toString().toCharArray();
+
+            java.util.concurrent.Executors.newSingleThreadExecutor().execute(() -> {
+                boolean ok = authService.login(user, pass);
+                runOnUiThread(() -> {
+                    if (ok) {
+                        com.example.capstone.security.SessionManager.setLoggedIn(this, user.trim().toLowerCase());
+                        startActivity(new Intent(this, VacationList.class));
+                    } else {
+                        android.widget.Toast.makeText(this,
+                                "Invalid credentials.",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                });
+            });
         });
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        btnSignUp.setOnClickListener(v ->
+                startActivity(new Intent(this, SignUpActivity.class))
+        );
+    }
 
-        if (Build.VERSION.SDK_INT >= 33 &&
-                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(
-                    this,
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                    REQ_POST_NOTIFS
-            );
-        }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        clearLoginForm();
+    }
+
+    private void clearLoginForm() {
+        EditText etUser = findViewById(R.id.etUsername);
+        EditText etPass = findViewById(R.id.etPassword);
+        if (etUser != null) etUser.setText("");
+        if (etPass != null) etPass.setText("");
+        if (etUser != null) etUser.requestFocus();
     }
 }

@@ -7,7 +7,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.os.StrictMode;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -18,39 +18,40 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.capstone.R;
 import com.example.capstone.database.Repository;
-import com.example.capstone.entities.excursions;
 import com.example.capstone.entities.vacations;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.firebase.appcheck.interop.BuildConfig;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.text.ParseException;
-import java.util.Date;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
 
-
+//Example of inheritance.
 public class VacationDetails extends AppCompatActivity {
 
+    private static final String DATE_PATTERN = "MM/dd/yy";
+    private static final java.text.SimpleDateFormat DATE_FORMAT = new java.text.SimpleDateFormat("MM/dd/yy", java.util.Locale.US);
+    private final ExecutorService dbExec = Executors.newSingleThreadExecutor();
     private EditText etTitle, etLodging, etStart, etEnd;
     private Repository repository;
     private int vacationId = -1;
     private ExcursionAdapter excursionAdapter;
-    private final ExecutorService dbExec = Executors.newSingleThreadExecutor();
 
-
+    //Example of method overriding polymorphism.
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_vacation_detail);
 
         if (BuildConfig.DEBUG) {
-            android.os.StrictMode.setThreadPolicy(
-                    new android.os.StrictMode.ThreadPolicy.Builder()
+            StrictMode.setThreadPolicy(
+                    new StrictMode.ThreadPolicy.Builder()
                             .detectAll()
                             .penaltyLog()
                             .build()
@@ -60,13 +61,30 @@ public class VacationDetails extends AppCompatActivity {
         repository = new Repository(getApplication());
 
         vacationId = getIntent().getIntExtra("vacationId", -1);
+        if (savedInstanceState != null) {
+            vacationId = savedInstanceState.getInt("vacationId", vacationId);
+        }
+        bindVacation();
+        refreshExcursionsList();
 
         etTitle = findViewById(R.id.etTitle);
         etLodging = findViewById(R.id.etLodging);
         etStart = findViewById(R.id.editStartDate);
-        etEnd   = findViewById(R.id.editEndDate);
+        etEnd = findViewById(R.id.editEndDate);
         hookDatePicker(etStart);
         hookDatePicker(etEnd);
+
+        Button btnNotes = findViewById(R.id.btnNotes);
+        btnNotes.setOnClickListener(v -> {
+            if (vacationId == -1) {
+                Toast.makeText(this, "Save the vacation first.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent i = new Intent(this, VacationNotes.class);
+            i.putExtra("vacationId", vacationId);
+            startActivity(i);
+        });
+
 
         ExtendedFloatingActionButton fab = findViewById(R.id.fabAddExcursion);
         fab.setOnClickListener(v -> {
@@ -77,14 +95,14 @@ public class VacationDetails extends AppCompatActivity {
             Intent intent = new Intent(this, ExcursionDetails.class);
             intent.putExtra("vacationId", vacationId);
             intent.putExtra("vacStart", etStart.getText().toString().trim());
-            intent.putExtra("vacEnd",   etEnd.getText().toString().trim());
+            intent.putExtra("vacEnd", etEnd.getText().toString().trim());
             intent.putExtra("vacTitle", etTitle.getText().toString().trim());
             startActivity(intent);
         });
 
         if (vacationId != -1) {
             dbExec.execute(() -> {
-                com.example.capstone.entities.vacations vac =
+                vacations vac =
                         repository.getVacationById(vacationId);
 
                 runOnUiThread(() -> {
@@ -100,7 +118,7 @@ public class VacationDetails extends AppCompatActivity {
 
 
         //Excursions list
-        RecyclerView excursionRv = findViewById(R.id.excursionrecyclerview);
+        RecyclerView excursionRv = findViewById(R.id.rvExcursions);
         excursionRv.setLayoutManager(new LinearLayoutManager(this));
         excursionAdapter = new ExcursionAdapter(this);
         excursionRv.setAdapter(excursionAdapter);
@@ -132,8 +150,10 @@ public class VacationDetails extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        bindVacation();
-        refreshExcursionsList();
+        if (vacationId != -1) {
+            bindVacation();
+            refreshExcursionsList();
+        }
     }
 
     @Override
@@ -164,9 +184,6 @@ public class VacationDetails extends AppCompatActivity {
         });
     }
 
-
-    private static final String DATE_PATTERN = "MM/dd/yy";
-
     private SimpleDateFormat strictDateFormat() {
         SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_PATTERN, Locale.US);
         dateFormat.setLenient(false);
@@ -178,7 +195,8 @@ public class VacationDetails extends AppCompatActivity {
 
     private boolean isValidDate(String text) {
         try {
-            strictDateFormat().parse(text); return true;
+            strictDateFormat().parse(text);
+            return true;
         } catch (ParseException e) {
             return false;
         }
@@ -187,6 +205,7 @@ public class VacationDetails extends AppCompatActivity {
     private Date parseDate(String text) throws ParseException {
         return strictDateFormat().parse(text);
     }
+
     private void attemptDeleteVacation() {
         if (vacationId == -1) {
             finish();
@@ -230,14 +249,14 @@ public class VacationDetails extends AppCompatActivity {
         String title = etTitle.getText().toString().trim();
         String lodging = etLodging.getText().toString().trim();
         String start = etStart.getText().toString().trim();
-        String end   = etEnd.getText().toString().trim();
+        String end = etEnd.getText().toString().trim();
 
         SimpleDateFormat dateFormat = new SimpleDateFormat("MM/dd/yy", Locale.US);
         dateFormat.setLenient(false);
 
         try {
             Date startDate = dateFormat.parse(start);
-            Date endDate   = dateFormat.parse(end);
+            Date endDate = dateFormat.parse(end);
 
             if (!endDate.after(startDate)) {
                 etEnd.setError("End date must be after start date");
@@ -252,7 +271,8 @@ public class VacationDetails extends AppCompatActivity {
 
         if (title.isEmpty()) {
             etTitle.setError("Required");
-            etTitle.requestFocus(); return;
+            etTitle.requestFocus();
+            return;
         }
         if (lodging.isEmpty()) {
             etLodging.setError("Required");
@@ -330,7 +350,6 @@ public class VacationDetails extends AppCompatActivity {
         });
     }
 
-
     private void hookDatePicker(EditText target) {
         target.setFocusable(false);
         target.setOnClickListener(v -> {
@@ -351,6 +370,7 @@ public class VacationDetails extends AppCompatActivity {
             datePickerDialog.show();
         });
     }
+
     @Override
     public boolean onCreateOptionsMenu(android.view.Menu menu) {
         getMenuInflater().inflate(R.menu.menu_vacation_details, menu);
@@ -361,19 +381,113 @@ public class VacationDetails extends AppCompatActivity {
     public boolean onOptionsItemSelected(android.view.MenuItem item) {
         if (item.getItemId() == R.id.notifyStart) {
             String title = etTitle.getText().toString().trim();
-            String date  = ((android.widget.EditText)findViewById(R.id.editStartDate)).getText().toString().trim();
+            String date = ((android.widget.EditText) findViewById(R.id.editStartDate)).getText().toString().trim();
             return scheduleNotify(date, title + " is starting");
         }
         if (item.getItemId() == R.id.notifyEnd) {
             String title = etTitle.getText().toString().trim();
-            String date  = ((android.widget.EditText)findViewById(R.id.editEndDate)).getText().toString().trim();
+            String date = ((android.widget.EditText) findViewById(R.id.editEndDate)).getText().toString().trim();
             return scheduleNotify(date, title + " is ending");
         }
         if (item.getItemId() == R.id.shareVacation) {
             shareVacationDetails();
             return true;
         }
+        //Add sample excursions
+        if (item.getItemId() == R.id.addSampleExcursions) {
+            if (vacationId == -1) {
+                String titleText = etTitle.getText().toString().trim();
+                String startDateString = ((android.widget.EditText) findViewById(R.id.editStartDate)).getText().toString().trim();
+                String endDateString = ((android.widget.EditText) findViewById(R.id.editEndDate)).getText().toString().trim();
+
+                java.util.Date start = parseDateOrNull(startDateString);
+                java.util.Date end = parseDateOrNull(endDateString);
+                if (start == null || end == null || !end.after(start)) {
+                    android.widget.Toast.makeText(this, "Save the vacation first (valid start/end dates required).", android.widget.Toast.LENGTH_SHORT).show();
+                    return true;
+                }
+
+                android.widget.Toast.makeText(this, "Please save the vacation, then add excursions.", android.widget.Toast.LENGTH_SHORT).show();
+                return true;
+            }
+
+            com.example.capstone.entities.vacations vac = repository.getVacationById(vacationId);
+            String startDateString;
+            if (vac != null) {
+                startDateString = vac.getStartDate();
+            } else {
+                EditText startDateField = findViewById(R.id.editStartDate);
+                startDateString = startDateField.getText().toString().trim();
+            }
+            String endDateString;
+            if (vac != null) {
+                endDateString = vac.getEndDate();
+            } else {
+                EditText endDateField = findViewById(R.id.editEndDate);
+                endDateString = endDateField.getText().toString().trim();
+            }
+
+            java.util.Date start = parseDateOrNull(startDateString);
+            java.util.Date end = parseDateOrNull(endDateString);
+
+            if (start == null || end == null || !end.after(start)) {
+                android.widget.Toast.makeText(this, "Please ensure start/end dates are valid.", android.widget.Toast.LENGTH_SHORT).show();
+                return true;
+            }
+
+            java.util.List<String> dates = pickDatesInside(start, end, 5);
+
+            java.util.List<String> titles = java.util.Arrays.asList(
+                    "City Walk",
+                    "Boat Tour",
+                    "Landmark Tour",
+                    "Fishing",
+                    "Bike Tour"
+            );
+
+            int n = Math.min(titles.size(), dates.size());
+
+            for (int i = 0; i < n; i++) {
+                com.example.capstone.entities.excursions ex = new com.example.capstone.entities.excursions();
+                ex.vacationsID = vacationId;
+                ex.setExcursionTitle(titles.get(i));
+                ex.setExcursionDate(dates.get(i));
+                repository.insert(ex);
+            }
+            refreshExcursions();
+            android.widget.Toast.makeText(this, "Sample excursions added.", android.widget.Toast.LENGTH_SHORT).show();
+            return true;
+        }
         return super.onOptionsItemSelected(item);
+    }
+
+    private java.util.Date parseDateOrNull(String s) {
+        try {
+            DATE_FORMAT.setLenient(false);
+            return DATE_FORMAT.parse(s);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String format(java.util.Date d) {
+        return DATE_FORMAT.format(d);
+    }
+
+    private java.util.List<String> pickDatesInside(java.util.Date start, java.util.Date end, int count) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (start == null || end == null || !end.after(start)) {
+            return out;
+        }
+        long startMs = start.getTime();
+        long endMs = end.getTime();
+        long span = endMs - startMs;
+        for (int i = 0; i < count; i++) {
+            double t = (count == 1) ? 0.5 : (double) i / (double) (count - 1);
+            long ms = Math.round(startMs + t * span);
+            out.add(format(new java.util.Date(ms)));
+        }
+        return out;
     }
 
     private boolean scheduleNotify(String dateText, String message) {
@@ -418,10 +532,10 @@ public class VacationDetails extends AppCompatActivity {
     }
 
     private void shareVacationDetails() {
-        String title   = ((android.widget.EditText)findViewById(R.id.etTitle)).getText().toString().trim();
-        String lodging = ((android.widget.EditText)findViewById(R.id.etLodging)).getText().toString().trim();
-        String start   = ((android.widget.EditText)findViewById(R.id.editStartDate)).getText().toString().trim();
-        String end     = ((android.widget.EditText)findViewById(R.id.editEndDate)).getText().toString().trim();
+        String title = ((android.widget.EditText) findViewById(R.id.etTitle)).getText().toString().trim();
+        String lodging = ((android.widget.EditText) findViewById(R.id.etLodging)).getText().toString().trim();
+        String start = ((android.widget.EditText) findViewById(R.id.editStartDate)).getText().toString().trim();
+        String end = ((android.widget.EditText) findViewById(R.id.editEndDate)).getText().toString().trim();
 
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("Vacation: ").append(title.isEmpty() ? "(Untitled)" : title).append("\n");
@@ -445,7 +559,7 @@ public class VacationDetails extends AppCompatActivity {
         }
 
         String subject = "Vacation Details: " + (title.isEmpty() ? "Trip" : title);
-        String body    = stringBuilder.toString();
+        String body = stringBuilder.toString();
 
         android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
         send.setType("text/plain");
@@ -453,6 +567,7 @@ public class VacationDetails extends AppCompatActivity {
         send.putExtra(android.content.Intent.EXTRA_TEXT, body);
         startActivity(android.content.Intent.createChooser(send, "Share Vacation"));
     }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
