@@ -1,0 +1,24 @@
+<resources>
+    <color name="md_theme_dark_primary">#9CC3AE</color>
+    <color name="md_theme_dark_onPrimary">#0E2118</color>
+    <color name="md_theme_dark_primaryContainer">#2F4A3D</color>
+    <color name="md_theme_dark_onPrimaryContainer">#CFE3D6</color>
+
+    <color name="md_theme_dark_secondary">#C6A889</color>
+    <color name="md_theme_dark_onSecondary">#23160E</color>
+    <color name="md_theme_dark_secondaryContainer">#5B4230</color>
+    <color name="md_theme_dark_onSecondaryContainer">#E8D2BF</color>
+
+    <color name="md_theme_dark_tertiary">#98C8BE</color>
+    <color name="md_theme_dark_onTertiary">#0B1D1A</color>
+    <color name="md_theme_dark_tertiaryContainer">#2C4A45</color>
+    <color name="md_theme_dark_onTertiaryContainer">#CCE6E1</color>
+
+    <color name="md_theme_dark_background">#12110F</color>
+    <color name="md_theme_dark_onBackground">#EAE6DF</color>
+    <color name="md_theme_dark_surface">#12110F</color>
+    <color name="md_theme_dark_onSurface">#EAE6DF</color>
+    <color name="md_theme_dark_surfaceVariant">#3B342C</color>
+    <color name="md_theme_dark_onSurfaceVariant">#CFC4B6</color>
+    <color name="md_theme_dark_outline">#A79B8C</color>
+</resources>
