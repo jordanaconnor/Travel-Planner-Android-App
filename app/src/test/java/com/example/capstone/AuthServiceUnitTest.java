@@ -14,6 +14,7 @@ import org.junit.Test;
 import java.util.HashMap;
 import java.util.Map;
 
+//Task D unit test 1
 public class AuthServiceUnitTest {
 
     private FakeUserDao dao;
