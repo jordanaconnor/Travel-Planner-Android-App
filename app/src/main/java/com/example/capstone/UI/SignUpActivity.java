@@ -37,11 +37,20 @@ public class SignUpActivity extends AppCompatActivity {
                 return;
             }
             Executors.newSingleThreadExecutor().execute(() -> {
+                boolean created = auth.signUp(user, s1.toCharArray());
+
                 try {
                     boolean ok = auth.signUp(user, s1.toCharArray());
                     runOnUiThread(() -> {
-                        Toast.makeText(this, ok ? "Account created." : "Invalid credentials.", Toast.LENGTH_SHORT).show();
-                        if (ok) finish();
+                        if (created) {
+                            android.widget.Toast.makeText(SignUpActivity.this, "Account created.", android.widget.Toast.LENGTH_SHORT).show();
+                            android.content.Intent i = new android.content.Intent(SignUpActivity.this, com.example.capstone.UI.MainActivity.class);
+                            i.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                            startActivity(i);
+                            finish();
+                        } else {
+                            android.widget.Toast.makeText(SignUpActivity.this, "Invalid credentials", android.widget.Toast.LENGTH_SHORT).show();
+                        }
                     });
                 } catch (Exception e) {
                     runOnUiThread(() -> Toast.makeText(this, "Error creating user.", Toast.LENGTH_SHORT).show());
